@@ -4,6 +4,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { DashboardNav } from "@/components/DashboardNav";
 import { Particles } from "@/components/Particles";
+import { Aira } from "@/components/Aira";
+import { speak, stopSpeaking } from "@/lib/tts";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { RadialBarChart, RadialBar, PolarAngleAxis, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
@@ -21,6 +23,7 @@ function Dashboard() {
   const navigate = useNavigate();
   const [profile, setProfile] = useState<any>(null);
   const [setup, setSetup] = useState<any>(null);
+  const [airaSpeaking, setAiraSpeaking] = useState(false);
 
   useEffect(() => {
     if (!authLoading && !user) { navigate({ to: "/auth", search: { mode: "login" } }); return; }
@@ -35,6 +38,19 @@ function Dashboard() {
       if (!s) navigate({ to: "/profile-setup" });
     })();
   }, [user, authLoading, navigate]);
+
+  useEffect(() => {
+    if (!profile) return;
+    const t = setTimeout(() => {
+      setAiraSpeaking(true);
+      const ok = speak(
+        `Welcome back, ${profile.full_name?.split(" ")[0] || "Student"}. Here's your latest progress. Stay focused — you're doing great.`,
+        () => setAiraSpeaking(false)
+      );
+      if (!ok) setTimeout(() => setAiraSpeaking(false), 4000);
+    }, 700);
+    return () => { clearTimeout(t); stopSpeaking(); };
+  }, [profile]);
 
   if (!user || !setup) {
     return (
@@ -76,6 +92,9 @@ function Dashboard() {
                 <Link to="/timetable"><Calendar className="w-4 h-4 mr-1" />Timetable</Link>
               </Button>
             </div>
+          </div>
+          <div className="hidden md:block">
+            <Aira speaking={airaSpeaking} size={180} />
           </div>
           <div className="grid grid-cols-2 gap-3 w-full md:w-auto">
             <Countdown label="Mid Exam" days={midDays} color="from-secondary to-primary" />
