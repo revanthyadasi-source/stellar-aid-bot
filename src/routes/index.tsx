@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { AIRobot } from "@/components/AIRobot";
+import { Aira } from "@/components/Aira";
 import { Particles } from "@/components/Particles";
 import { Button } from "@/components/ui/button";
 import { greetingForNow, speak, stopSpeaking } from "@/lib/tts";
@@ -106,7 +106,7 @@ function Landing() {
         </div>
 
         <div className="order-1 md:order-2 flex justify-center">
-          <AIRobot speaking={speaking} size={420} />
+          <Aira speaking={speaking} size={360} />
         </div>
       </section>
 

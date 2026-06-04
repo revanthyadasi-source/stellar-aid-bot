@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth-context";
 import { chatWithAI } from "@/lib/ai-chat.functions";
 import { DashboardNav } from "@/components/DashboardNav";
 import { Particles } from "@/components/Particles";
-import { AIRobot } from "@/components/AIRobot";
+import { Aira } from "@/components/Aira";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { speak, stopSpeaking } from "@/lib/tts";
@@ -144,8 +144,9 @@ function Chat() {
         </div>
 
         <aside className="hidden lg:flex flex-col items-center glass-strong rounded-3xl p-5">
-          <AIRobot speaking={robotSpeaking} size={220} />
-          <p className="text-xs text-muted-foreground mt-3 text-center">Your AI advisor is listening, learning and ready 24/7.</p>
+          <Aira speaking={robotSpeaking} size={200} />
+          <p className="text-sm font-semibold mt-3 neon-text" style={{ fontFamily: "Orbitron, sans-serif" }}>AIRA</p>
+          <p className="text-xs text-muted-foreground mt-1 text-center">Your AI mentor is listening, learning and ready 24/7.</p>
         </aside>
       </div>
     </div>

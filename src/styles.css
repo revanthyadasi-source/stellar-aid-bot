@@ -208,9 +208,29 @@
 @keyframes spin-slow {
   to { transform: rotate(360deg); }
 }
+@keyframes breathe {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.015) translateY(-4px); }
+}
+@keyframes head-sway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50% { transform: rotate(1.2deg); }
+}
+@keyframes aira-blink {
+  0%, 94%, 100% { opacity: 0; transform: scaleY(0); }
+  96%, 98% { opacity: 1; transform: scaleY(1); }
+}
+@keyframes speak-bob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.01); }
+}
 .animate-float-up { animation: float-up linear infinite; }
 .animate-glow-pulse { animation: glow-pulse 3s ease-in-out infinite; }
 .animate-robot-float { animation: robot-float 4s ease-in-out infinite; }
 .animate-eye-blink { animation: eye-blink 4s infinite; }
 .animate-speak { animation: speak 0.25s ease-in-out infinite; }
 .animate-spin-slow { animation: spin-slow 20s linear infinite; }
+.animate-breathe { animation: breathe 5s ease-in-out infinite; }
+.animate-head-sway { animation: head-sway 7s ease-in-out infinite; }
+.animate-aira-blink { animation: aira-blink 5.5s ease-in-out infinite; }
+.animate-speak-bob { animation: speak-bob 0.35s ease-in-out infinite; }
