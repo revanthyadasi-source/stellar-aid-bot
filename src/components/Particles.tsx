@@ -1,8 +1,18 @@
-import { useMemo } from "react";
+import { useEffect, useState } from "react";
+
+type Particle = {
+  id: number;
+  left: number;
+  delay: number;
+  duration: number;
+  size: number;
+  color: string;
+};
 
 export function Particles({ count = 30 }: { count?: number }) {
-  const items = useMemo(
-    () =>
+  const [items, setItems] = useState<Particle[]>([]);
+  useEffect(() => {
+    setItems(
       Array.from({ length: count }, (_, i) => ({
         id: i,
         left: Math.random() * 100,
@@ -11,8 +21,8 @@ export function Particles({ count = 30 }: { count?: number }) {
         size: 2 + Math.random() * 4,
         color: i % 3 === 0 ? "var(--neon-purple)" : i % 3 === 1 ? "var(--neon-blue)" : "var(--neon-cyan)",
       })),
-    [count],
-  );
+    );
+  }, [count]);
   return (
     <div className="pointer-events-none fixed inset-0 overflow-hidden -z-10">
       {items.map((p) => (
