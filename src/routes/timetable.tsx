@@ -56,7 +56,7 @@ function Timetable() {
     supabase.from("student_setup").select("*").eq("user_id", user.id).maybeSingle().then(({ data }) => {
       setSetup(data);
       const s = generate(data?.study_hours || 4, data?.weak_subjects || []);
-      setSlots(data?.timetable && Array.isArray(data.timetable) ? data.timetable : s);
+      setSlots(data?.timetable && Array.isArray(data.timetable) ? (data.timetable as unknown as Slot[]) : s);
     });
   }, [user, authLoading, navigate]);
 
@@ -65,7 +65,7 @@ function Timetable() {
     // shuffle a bit for variation
     const shuffled = [...s].sort(() => Math.random() - 0.5);
     setSlots(shuffled);
-    await supabase.from("student_setup").update({ timetable: shuffled }).eq("user_id", user!.id);
+    await supabase.from("student_setup").update({ timetable: shuffled as any }).eq("user_id", user!.id);
     toast.success("Timetable regenerated");
   };
 
