@@ -26,9 +26,9 @@ export const voiceSettings = {
     listeners.forEach((l) => l(settings));
     if (settings.muted) stopSpeaking();
   },
-  subscribe: (fn: (s: Settings) => void) => {
+  subscribe: (fn: (s: Settings) => void): (() => void) => {
     listeners.add(fn);
-    return () => listeners.delete(fn);
+    return () => { listeners.delete(fn); };
   },
 };
 
