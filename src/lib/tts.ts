@@ -81,7 +81,5 @@ export function stopSpeaking() {
 }
 
 export function greetingForNow(): string {
-  const h = new Date().getHours();
-  const part = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-  return `${part}! I'm Aira, your personal AI study mentor. I'll guide you through your learning journey — from smart timetables to chat-based coaching. Let's achieve your academic goals together.`;
+  return "Hello Student. I'm Aira, your AI Study Companion. I'm here to help you improve your academic performance and achieve your goals.";
 }
