@@ -7,6 +7,7 @@ import { Particles } from "@/components/Particles";
 import { Button } from "@/components/ui/button";
 import { RefreshCw, Calendar, Clock } from "lucide-react";
 import { toast } from "sonner";
+import { speak, stopSpeaking } from "@/lib/tts";
 
 export const Route = createFileRoute("/timetable")({
   head: () => ({ meta: [{ title: "Smart Timetable — Student AI Advisor" }] }),
@@ -58,6 +59,8 @@ function Timetable() {
       const s = generate(data?.study_hours || 4, data?.weak_subjects || []);
       setSlots(data?.timetable && Array.isArray(data.timetable) ? (data.timetable as unknown as Slot[]) : s);
     });
+    const t = setTimeout(() => speak("Your personalized study schedule is ready."), 600);
+    return () => { clearTimeout(t); stopSpeaking(); };
   }, [user, authLoading, navigate]);
 
   const regenerate = async () => {
