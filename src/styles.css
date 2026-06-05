@@ -234,3 +234,11 @@
 .animate-head-sway { animation: head-sway 7s ease-in-out infinite; }
 .animate-aira-blink { animation: aira-blink 5.5s ease-in-out infinite; }
 .animate-speak-bob { animation: speak-bob 0.35s ease-in-out infinite; }
+@keyframes aira-wave {
+  0%, 100% { transform: rotate(-15deg); }
+  50% { transform: rotate(25deg); }
+}
+@keyframes aira-gesture {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  50% { transform: rotate(-8deg) translateY(-3px); }
+}

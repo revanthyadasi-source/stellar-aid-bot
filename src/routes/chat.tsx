@@ -7,6 +7,7 @@ import { chatWithAI } from "@/lib/ai-chat.functions";
 import { DashboardNav } from "@/components/DashboardNav";
 import { Particles } from "@/components/Particles";
 import { Aira } from "@/components/Aira";
+import { AiraVoiceControls } from "@/components/AiraVoiceControls";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { speak, stopSpeaking } from "@/lib/tts";
@@ -144,9 +145,10 @@ function Chat() {
         </div>
 
         <aside className="hidden lg:flex flex-col items-center glass-strong rounded-3xl p-5">
-          <Aira speaking={robotSpeaking} size={200} />
+          <Aira speaking={robotSpeaking} size={200} mood={sending ? "thinking" : robotSpeaking ? "neutral" : "listening"} />
           <p className="text-sm font-semibold mt-3 neon-text" style={{ fontFamily: "Orbitron, sans-serif" }}>AIRA</p>
           <p className="text-xs text-muted-foreground mt-1 text-center">Your AI mentor is listening, learning and ready 24/7.</p>
+          <div className="mt-3"><AiraVoiceControls onSpeakingChange={setRobotSpeaking} greetText="I'm listening. Ask me anything about your studies." /></div>
         </aside>
       </div>
     </div>
