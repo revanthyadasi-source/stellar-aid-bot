@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth-context";
 import { DashboardNav } from "@/components/DashboardNav";
 import { Particles } from "@/components/Particles";
 import { Aira } from "@/components/Aira";
+import { AiraVoiceControls } from "@/components/AiraVoiceControls";
 import { speak, stopSpeaking } from "@/lib/tts";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -93,8 +94,12 @@ function Dashboard() {
               </Button>
             </div>
           </div>
-          <div className="hidden md:block">
-            <Aira speaking={airaSpeaking} size={180} />
+          <div className="hidden md:flex flex-col items-center gap-2">
+            <Aira speaking={airaSpeaking} size={180} mood={airaSpeaking ? "neutral" : "smile"} wave />
+            <AiraVoiceControls
+              onSpeakingChange={setAiraSpeaking}
+              greetText={`Welcome back, ${profile?.full_name?.split(" ")[0] || "Student"}. Here is your latest academic progress.`}
+            />
           </div>
           <div className="grid grid-cols-2 gap-3 w-full md:w-auto">
             <Countdown label="Mid Exam" days={midDays} color="from-secondary to-primary" />
