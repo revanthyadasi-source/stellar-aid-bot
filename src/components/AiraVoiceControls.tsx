@@ -12,7 +12,10 @@ interface Props {
 export function AiraVoiceControls({ onSpeakingChange, greetText }: Props) {
   const [s, setS] = useState(voiceSettings.get());
 
-  useEffect(() => voiceSettings.subscribe(setS), []);
+  useEffect(() => {
+    const unsub = voiceSettings.subscribe(setS);
+    return () => { unsub; };
+  }, []);
 
   const trigger = (text: string) => {
     onSpeakingChange?.(true);
