@@ -1,6 +1,45 @@
-export function speak(text: string, onEnd?: () => void): boolean {
+type SpeakOpts = {
+  onEnd?: () => void;
+  onBoundary?: () => void;
+  onStart?: () => void;
+};
+
+// Global voice settings persisted in memory + localStorage
+const STORAGE_KEY = "aira-voice-settings";
+type Settings = { muted: boolean; volume: number };
+function loadSettings(): Settings {
+  if (typeof window === "undefined") return { muted: false, volume: 1 };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return { muted: false, volume: 1, ...JSON.parse(raw) };
+  } catch {}
+  return { muted: false, volume: 1 };
+}
+let settings: Settings = loadSettings();
+const listeners = new Set<(s: Settings) => void>();
+
+export const voiceSettings = {
+  get: () => settings,
+  set: (s: Partial<Settings>) => {
+    settings = { ...settings, ...s };
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(settings)); } catch {}
+    listeners.forEach((l) => l(settings));
+    if (settings.muted) stopSpeaking();
+  },
+  subscribe: (fn: (s: Settings) => void) => {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  },
+};
+
+export function speak(text: string, onEndOrOpts?: (() => void) | SpeakOpts): boolean {
+  const opts: SpeakOpts = typeof onEndOrOpts === "function" ? { onEnd: onEndOrOpts } : (onEndOrOpts || {});
   if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-    onEnd?.();
+    opts.onEnd?.();
+    return false;
+  }
+  if (settings.muted) {
+    opts.onEnd?.();
     return false;
   }
   try {
@@ -8,7 +47,7 @@ export function speak(text: string, onEnd?: () => void): boolean {
     const utter = new SpeechSynthesisUtterance(text);
     utter.rate = 0.98;
     utter.pitch = 1.15;
-    utter.volume = 1;
+    utter.volume = settings.volume;
     const pickVoice = () => {
       const voices = window.speechSynthesis.getVoices();
       const preferred =
@@ -18,7 +57,9 @@ export function speak(text: string, onEnd?: () => void): boolean {
         voices.find((v) => /female/i.test(v.name) && v.lang.startsWith("en")) ||
         voices.find((v) => v.lang.startsWith("en"));
       if (preferred) utter.voice = preferred;
-      utter.onend = () => onEnd?.();
+      utter.onstart = () => opts.onStart?.();
+      utter.onend = () => opts.onEnd?.();
+      utter.onboundary = () => opts.onBoundary?.();
       window.speechSynthesis.speak(utter);
     };
     if (window.speechSynthesis.getVoices().length === 0) {
@@ -28,7 +69,7 @@ export function speak(text: string, onEnd?: () => void): boolean {
     }
     return true;
   } catch {
-    onEnd?.();
+    opts.onEnd?.();
     return false;
   }
 }
