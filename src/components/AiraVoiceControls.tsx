@@ -14,7 +14,7 @@ export function AiraVoiceControls({ onSpeakingChange, greetText }: Props) {
 
   useEffect(() => {
     const unsub = voiceSettings.subscribe(setS);
-    return () => { unsub; };
+    return () => { unsub(); };
   }, []);
 
   const trigger = (text: string) => {
