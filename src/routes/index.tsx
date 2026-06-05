@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Aira } from "@/components/Aira";
+import { AiraVoiceControls } from "@/components/AiraVoiceControls";
 import { Particles } from "@/components/Particles";
 import { Button } from "@/components/ui/button";
 import { greetingForNow, speak, stopSpeaking } from "@/lib/tts";
@@ -105,8 +106,9 @@ function Landing() {
           </div>
         </div>
 
-        <div className="order-1 md:order-2 flex justify-center">
-          <Aira speaking={speaking} size={360} />
+        <div className="order-1 md:order-2 flex flex-col items-center gap-3">
+          <Aira speaking={speaking} size={360} wave mood={speaking ? "neutral" : "smile"} />
+          <AiraVoiceControls onSpeakingChange={setSpeaking} />
         </div>
       </section>
 
