@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import airaImg from "@/assets/aira.png";
+import { lipSync, type Viseme } from "@/lib/tts";
 
 interface Props {
   speaking?: boolean;
@@ -21,7 +22,7 @@ export function Aira({ speaking = false, size = 320, lookAt = null, mood = "smil
   const ref = useRef<HTMLDivElement>(null);
   const [gaze, setGaze] = useState({ x: 0, y: 0 }); // -1..1
   const [blink, setBlink] = useState(false);
-  const [mouthPulse, setMouthPulse] = useState(0);
+  const [lip, setLip] = useState<{ open: number; viseme: Viseme; speaking: boolean }>(() => lipSync.get());
 
   // Mouse-tracking gaze
   useEffect(() => {
@@ -55,21 +56,27 @@ export function Aira({ speaking = false, size = 320, lookAt = null, mood = "smil
     return () => clearTimeout(timer);
   }, []);
 
-  // Lip-sync pulse cycle while speaking — drives mouth glow overlay
-  useEffect(() => {
-    if (!speaking) { setMouthPulse(0); return; }
-    const id = setInterval(() => {
-      setMouthPulse((p) => (p + 1) % 4);
-    }, 130);
-    return () => clearInterval(id);
-  }, [speaking]);
+  // Subscribe to global TTS lip-sync state (driven by speech boundaries + rAF jaw oscillator)
+  useEffect(() => lipSync.subscribe(setLip), []);
 
   // Head tilt (deg) driven by gaze + mood
   const headTilt = gaze.x * 3 + (mood === "listening" ? 2 : 0);
   const headShiftY = mood === "thinking" ? 4 : 0;
 
-  // Mouth overlay scale by viseme frame
-  const mouthScale = speaking ? [0.6, 1, 1.3, 0.9][mouthPulse] : 0.7;
+  // Map viseme + openness to mouth width/height for accurate shape
+  const isLive = speaking || lip.speaking;
+  const open = isLive ? lip.open : 0;
+  const shape = {
+    rest: { w: 7, h: 1.2 },
+    A:    { w: 10, h: 4.2 },
+    E:    { w: 12, h: 2.6 },
+    I:    { w: 9,  h: 1.8 },
+    O:    { w: 7,  h: 4.0 },
+    U:    { w: 6,  h: 3.4 },
+    M:    { w: 8,  h: 0.8 },
+  }[lip.viseme];
+  const mouthW = shape.w * (0.7 + open * 0.6);
+  const mouthH = shape.h * (0.4 + open * 1.1);
 
   return (
     <div
@@ -128,17 +135,17 @@ export function Aira({ speaking = false, size = 320, lookAt = null, mood = "smil
           className="pointer-events-none absolute left-1/2 -translate-x-1/2 rounded-full"
           style={{
             top: "47%",
-            width: `${10 * mouthScale}%`,
-            height: `${2.8 * mouthScale}%`,
-            background: "radial-gradient(closest-side, oklch(0.85 0.2 25 / 0.55), transparent)",
-            opacity: speaking ? 0.75 : 0,
-            transition: "all 90ms ease-out",
+            width: `${mouthW}%`,
+            height: `${mouthH}%`,
+            background: "radial-gradient(closest-side, oklch(0.78 0.22 25 / 0.7), transparent)",
+            opacity: isLive ? 0.78 : 0,
+            transition: "width 70ms linear, height 70ms linear, opacity 120ms ease-out",
           }}
         />
       </div>
 
       {/* Speaking equalizer indicator */}
-      {speaking && (
+      {isLive && (
         <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-end gap-1">
           {[0, 1, 2, 3, 4].map((i) => (
             <span
