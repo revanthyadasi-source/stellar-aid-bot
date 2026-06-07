@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const SYSTEM = `You are Student AI Advisor — a futuristic, encouraging academic coach for 2nd year CSE (Computer Science) students.
 Supported subjects: Discrete Mathematics, Business Economics and Financial Analysis, Operating Systems, Database Management Systems, Software Engineering.
@@ -9,6 +10,7 @@ Be concise, structured (use markdown bullets/headings), warm and motivating. Ref
 const Msg = z.object({ role: z.enum(["user", "assistant", "system"]), content: z.string().min(1).max(4000) });
 
 export const chatWithAI = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: { messages: { role: "user" | "assistant" | "system"; content: string }[]; context?: string }) =>
     z.object({
       messages: z.array(Msg).min(1).max(50),
